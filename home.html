@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Snake Water Gun</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color: #f5f5f5;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 16px;
+      padding: 24px 24px 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(14px);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 4px;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 20px 0 18px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 999px;
+      border: none;
+      background: #1d4ed8;
+      color: #f9fafb;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 12px 25px rgba(37, 99, 235, 0.4);
+      transition:
+        transform 0.12s ease,
+        box-shadow 0.12s ease,
+        background 0.15s ease,
+        opacity 0.15s ease;
+    }
+
+    button span.icon {
+      font-size: 14px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(191, 219, 254, 0.7);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 30px rgba(37, 99, 235, 0.6);
+      background: #2563eb;
+    }
+
+    button:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #9ca3af;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .result-box {
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      min-height: 90px;
+      margin-top: 8px;
+      font-size: 14px;
+      display: grid;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-box.animate {
+      animation: popIn 0.25s ease-out;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .label {
+      font-weight: 600;
+      color: #9ca3af;
+    }
+
+    .value {
+      font-weight: 500;
+    }
+
+    .value.result-neutral {
+      color: #e5e7eb;
+    }
+
+    .value.result-win {
+      color: #22c55e;
+    }
+
+    .value.result-lose {
+      color: #f97373;
+    }
+
+    #error-message {
+      color: #f97373;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: #9ca3af;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .history {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .history span {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.96);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <h1>Snake · Water · Gun</h1>
+      <div class="subtitle">Quick match against the computer</div>
+
+      <div class="buttons">
+        <button onclick="playGame('s')">
+          <span class="icon">S</span>
+          <span>Snake</span>
+        </button>
+        <button onclick="playGame('w')">
+          <span class="icon">W</span>
+          <span>Water</span>
+        </button>
+        <button onclick="playGame('g')">
+          <span class="icon">G</span>
+          <span>Gun</span>
+        </button>
+      </div>
+
+      <div class="hint">Snake beats Water · Water beats Gun · Gun beats Snake</div>
+
+      <div class="result-box" id="result-box">
+        <div class="badge" id="badge">Ready</div>
+
+        <div class="result-row">
+          <span class="label">Your move:</span>
+          <span class="value" id="your-move">-</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Computer move:</span>
+          <span class="value" id="computer-move">-</span>
+        </div>
+        <div class="result-row">
+          <span class="label">Result:</span>
+          <span class="value result-neutral" id="game-result">Waiting for your move</span>
+        </div>
+        <div id="error-message"></div>
+      </div>
+
+      <div class="history">
+        Rounds played: <span id="round-count">0</span> · Wins: <span id="win-count">0</span> · Losses: <span id="loss-count">0</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Backend base URL
+    const API_BASE = "http://127.0.0.1:8000";
+
+    const yourMoveEl = document.getElementById("your-move");
+    const computerMoveEl = document.getElementById("computer-move");
+    const gameResultEl = document.getElementById("game-result");
+    const errorEl = document.getElementById("error-message");
+    const resultBox = document.getElementById("result-box");
+    const badgeEl = document.getElementById("badge");
+    const roundCountEl = document.getElementById("round-count");
+    const winCountEl = document.getElementById("win-count");
+    const lossCountEl = document.getElementById("loss-count");
+
+    let rounds = 0;
+    let wins = 0;
+    let losses = 0;
+
+    function setButtonsDisabled(state) {
+      document.querySelectorAll("button").forEach(btn => {
+        btn.disabled = state;
+      });
+    }
+
+    function labelFromChoice(choice) {
+      if (choice === "s") return "Snake";
+      if (choice === "w") return "Water";
+      if (choice === "g") return "Gun";
+      return choice;
+    }
+
+    function classifyResultText(text) {
+      const lower = (text || "").toLowerCase();
+      if (lower.includes("win")) return "win";
+      if (lower.includes("lose")) return "lose";
+      if (lower.includes("draw")) return "draw";
+      return "neutral";
+    }
+
+    function updateStats(resultType) {
+      rounds += 1;
+      if (resultType === "win") wins += 1;
+      if (resultType === "lose") losses += 1;
+
+      roundCountEl.textContent = rounds;
+      winCountEl.textContent = wins;
+      lossCountEl.textContent = losses;
+    }
+
+    function applyResultStyling(resultType, textForBadge) {
+      gameResultEl.classList.remove("result-neutral", "result-win", "result-lose");
+
+      if (resultType === "win") {
+        gameResultEl.classList.add("result-win");
+        badgeEl.textContent = textForBadge || "Win";
+      } else if (resultType === "lose") {
+        gameResultEl.classList.add("result-lose");
+        badgeEl.textContent = textForBadge || "Loss";
+      } else if (resultType === "draw") {
+        gameResultEl.classList.add("result-neutral");
+        badgeEl.textContent = textForBadge || "Draw";
+      } else {
+        gameResultEl.classList.add("result-neutral");
+        badgeEl.textContent = textForBadge || "Round";
+      }
+
+      resultBox.classList.remove("animate");
+      void resultBox.offsetWidth;
+      resultBox.classList.add("animate");
+    }
+
+    async function playGame(choice) {
+      errorEl.textContent = "";
+      gameResultEl.textContent = "Playing...";
+      applyResultStyling("neutral", "Thinking");
+      setButtonsDisabled(true);
+
+      try {
+        const response = await fetch(`${API_BASE}/swg/?swg=${choice}`);
+        const data = await response.json();
+
+        let yourMoveText = "-";
+        let computerMoveText = "-";
+        let resultText = "";
+
+        // Backend shape 1: { your_move, computer_move, result }
+        if (data.your_move && data.computer_move && data.result) {
+          yourMoveText = data.your_move;
+          computerMoveText = data.computer_move;
+          resultText = data.result;
+        }
+        // Backend shape 2: { "Game Resule": "..." } (your original code)
+        else if ("Game Resule" in data) {
+          yourMoveText = labelFromChoice(choice);
+          computerMoveText = "?";
+          resultText = data["Game Resule"];
+        }
+        else if (data.error) {
+          errorEl.textContent = data.error;
+          gameResultEl.textContent = "Error";
+          applyResultStyling("neutral", "Error");
+          setButtonsDisabled(false);
+          return;
+        }
+        else {
+          errorEl.textContent = "Unexpected response from server.";
+          gameResultEl.textContent = "Error";
+          applyResultStyling("neutral", "Error");
+          setButtonsDisabled(false);
+          return;
+        }
+
+        yourMoveEl.textContent = yourMoveText;
+        computerMoveEl.textContent = computerMoveText;
+        gameResultEl.textContent = resultText;
+
+        const resultType = classifyResultText(resultText);
+        updateStats(resultType);
+        applyResultStyling(resultType);
+
+      } catch (err) {
+        errorEl.textContent = "Cannot reach backend. Check if FastAPI server is running.";
+        gameResultEl.textContent = "Network error";
+        applyResultStyling("neutral", "Offline");
+      } finally {
+        setButtonsDisabled(false);
+      }
+    }
+  </script>
+</body>
+</html>
