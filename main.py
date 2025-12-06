@@ -26,13 +26,13 @@ def swg(swg: str):
         
     else:
         if (computer == -1 and you == 1):
-            return {"result" : "Ypu WIn", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
+            return {"result" : "You win", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
             
         elif (computer == -1 and you == 0 ):
             return {"result" : "You Lose!", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
             
         elif (computer == 1 and you == -1 ):
-            return {"result" : "You didn't win, you didn't make a draw", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
+            return {"result" : "You didn't win, you didn't make it a draw", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
             
         elif (computer == 1 and you == 0 ):
             return {"result" : "you made the computer lose", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]} 
@@ -41,6 +41,6 @@ def swg(swg: str):
             return {"result" : "you made the computer lose", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
             
         elif (computer == 0 and you == 1 ):
-            return {"result" : "you fucked up bro", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
+            return {"result" : "you lost again", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
         else:
             return {"result" : "Kuch galat ho gaya", "computer_move": reverseDict[computer], "your_move" : reverseDict[you]}
